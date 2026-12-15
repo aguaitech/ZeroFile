@@ -19,6 +19,8 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
+從右上角或系統匣開啟「設定」。登入時自動啟動與靜默啟動預設關閉，可分別啟用。兩者皆啟用時，登入後只顯示選單列或系統匣圖示。桌面版預設於啟動時及每 12 小時自動下載並驗證 GitHub 正式版，安裝需手動進行。本機開發簽署版請先重新簽署。用 `./zerofile update --check` 檢查或 `./zerofile update` 下載。Linux 使用者服務請參閱英文說明。
+
 ## 共享與存取權限
 
 新網路預設不共享。在接受存取的電腦上開啟「存取權限」。**白名單模式**預設拒絕，只允許標為 `allow` 的裝置。**黑名單模式**預設允許，僅拒絕標為 `deny` 的裝置。`inherit` 恢復網路預設規則。`off` 關閉整個網路，優先於單獨允許。不同網路可分別設定。
@@ -85,10 +87,12 @@ cd ZeroFile-Linux-x64
 
 ```sh
 npm ci
+node node_modules/electron/install.js
 npm run native
 npm test
 npm run test:i18n
 npm run test:tray
+npm run test:startup
 npm run test:drag
 npm run test:sort
 npm start

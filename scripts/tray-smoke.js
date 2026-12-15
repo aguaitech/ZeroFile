@@ -31,13 +31,13 @@ require('../src/service').service = () => ({
 })
 const integration = require('../src/tray')
 const attach = integration.attachTray
-integration.attachTray = (electron, win) => {
+integration.attachTray = (electron, win, ...args) => {
   const Menu = {
     buildFromTemplate(items) {
       return (menu = electron.Menu.buildFromTemplate(items))
     },
   }
-  tray = attach({ ...electron, Menu }, win)
+  tray = attach({ ...electron, Menu }, win, ...args)
   return tray
 }
 async function until(condition) {

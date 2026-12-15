@@ -1,0 +1,13 @@
+[Unit]
+Description=ZeroFile user file service
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStart=%h/.local/opt/zerofile/zerofile serve
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

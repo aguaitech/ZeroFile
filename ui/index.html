@@ -16,6 +16,12 @@
       <div class="fill"></div>
       <button id="hidden" data-i="eye"><span data-text="hidden"></span></button>
       <button id="settings" data-i="shield"><span data-text="access"></span></button>
+      <button
+        id="openPreferences"
+        data-i="controls"
+        data-title="preferences"
+        data-aria-label="preferences"
+      ></button>
     </header>
     <main>
       <aside>
@@ -104,6 +110,41 @@
         </button>
       </form>
       <div class="message"></div>
+    </dialog>
+    <dialog id="preferences" aria-labelledby="preferencesTitle">
+      <div class="modalHead">
+        <h2 id="preferencesTitle" data-i="controls"><span data-text="preferences"></span></h2>
+        <button data-i="x" class="close" data-aria-label="close"></button>
+      </div>
+      <div class="prefGroup">
+        <label class="prefRow"
+          ><span data-text="startLogin"></span><input id="login" type="checkbox" role="switch"
+        /></label>
+        <p id="loginNote" hidden></p>
+        <label class="prefRow"
+          ><span data-text="silent"></span><input id="silent" type="checkbox" role="switch"
+        /></label>
+        <p data-text="silentInfo"></p>
+      </div>
+      <div class="prefGroup">
+        <label class="prefRow"
+          ><span data-text="autoUpdate"></span><input id="autoUpdate" type="checkbox" role="switch"
+        /></label>
+        <p data-text="autoInfo"></p>
+        <div class="updateBox">
+          <div class="releaseHead">
+            <strong id="version"></strong><button id="releases" data-text="releasePage"></button>
+          </div>
+          <p id="updateStatus" role="status"></p>
+          <progress id="updateProgress" hidden max="100"></progress>
+          <p id="signatureHint" data-text="signatureHint" hidden></p>
+          <div class="updateActions">
+            <button id="checkUpdate" class="primary" data-text="checkUpdate"></button>
+            <button id="revealUpdate" data-text="showPackage" hidden></button>
+          </div>
+        </div>
+      </div>
+      <p class="error" id="preferenceError" role="alert" hidden></p>
     </dialog>
     <div id="toast" hidden></div>
     <script src="../src/file-sort.js"></script>

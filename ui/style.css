@@ -634,3 +634,116 @@ form input {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+#openPreferences {
+  position: relative;
+}
+#openPreferences.ready::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  right: 2px;
+  top: 1px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 2px white;
+}
+#preferences {
+  width: min(490px, 92vw);
+}
+#preferences [hidden] {
+  display: none;
+}
+.prefGroup {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 3px;
+}
+.prefGroup p {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 6px 0 0;
+}
+.prefRow,
+.releaseHead,
+.updateActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.prefRow,
+.releaseHead {
+  justify-content: space-between;
+}
+.prefRow {
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 15px;
+  cursor: pointer;
+}
+.prefRow input {
+  appearance: none;
+  flex: none;
+  cursor: pointer;
+  position: relative;
+  margin: 0;
+  width: 36px;
+  height: 21px;
+  padding: 0;
+  border-radius: 15px;
+  border: none;
+  background: #98a5b8;
+  transition: background 0.16s;
+}
+.prefRow input::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.16s;
+}
+.prefRow input:checked {
+  background: var(--primary);
+}
+.prefRow input:checked::after {
+  transform: translateX(15px);
+}
+.prefRow input:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.updateBox {
+  background: var(--muted);
+  border-radius: 10px;
+  padding: 12px 15px 15px;
+  margin-top: 16px;
+}
+#releases {
+  padding: 4px;
+  color: var(--primary);
+  white-space: normal;
+}
+#signatureHint,
+#loginNote {
+  color: #845313;
+}
+#updateProgress {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+}
+.updateActions {
+  margin-top: 14px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.updateActions button {
+  white-space: normal;
+}
+#preferenceError {
+  margin: 10px 0 0;
+}

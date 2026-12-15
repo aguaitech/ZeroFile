@@ -1,0 +1,10 @@
+[Unit]
+Description=Check ZeroFile releases twice a day
+
+[Timer]
+OnStartupSec=5min
+OnUnitActiveSec=12h
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

@@ -19,6 +19,8 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
+Nas configurações no canto superior direito ou na bandeja, ative separadamente o início ao entrar e em segundo plano. Ambos vêm desativados. Ao iniciar e a cada 12 h o aplicativo baixa e verifica versões estáveis do GitHub. Instale manualmente. Assine novamente a versão local do Mac antes de substituir. Consulte com `./zerofile update --check` e baixe com `./zerofile update`. Veja os serviços Linux no guia em inglês.
+
 ## Compartilhamento e permissões
 
 Novas redes começam desativadas. Abra “Permissões” no computador que recebe solicitações. A lista de permissão aceita apenas dispositivos com `allow`. A lista de bloqueio aceita todos, exceto os marcados com `deny`. `inherit` restaura o padrão da rede. `off` desativa o acesso até para dispositivos autorizados.
@@ -83,10 +85,12 @@ Execute `node src/cli.js` com Node.js 22.12 ou posterior. `npm run package:linux
 
 ```sh
 npm ci
+node node_modules/electron/install.js
 npm run native
 npm test
 npm run test:i18n
 npm run test:tray
+npm run test:startup
 npm run test:drag
 npm run test:sort
 npm start

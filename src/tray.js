@@ -3,7 +3,12 @@ const path = require('node:path')
 
 // The same BrowserWindow owns the current selection and transfer history for
 // the entire session. Only a real quit should destroy it or stop the service.
-function attachTray({ app, Tray, Menu, nativeImage }, win, platform = process.platform) {
+function attachTray(
+  { app, Tray, Menu, nativeImage },
+  win,
+  platform = process.platform,
+  { silent = false, openSettings } = {},
+) {
   const mac = platform === 'darwin'
   const windows = platform === 'win32'
   const icon = nativeImage.createFromPath(
@@ -13,7 +18,8 @@ function attachTray({ app, Tray, Menu, nativeImage }, win, platform = process.pl
   if (mac) icon.setTemplateImage(true)
   const tray = new Tray(mac ? icon : icon.resize({ width: 32, height: 32 }))
   let quitting = false
-  let inBackground = false
+  let inBackground = silent
+  let availableTag = null
   let dockCheck
 
   function show() {
@@ -34,6 +40,19 @@ function attachTray({ app, Tray, Menu, nativeImage }, win, platform = process.pl
     tray.setContextMenu(
       Menu.buildFromTemplate([
         { label: t('trayOpen'), click: show },
+        ...(openSettings
+          ? [
+              {
+                label: availableTag
+                  ? t('updateReady', { version: availableTag })
+                  : t('preferences') + '…',
+                click() {
+                  show()
+                  openSettings()
+                },
+              },
+            ]
+          : []),
         { type: 'separator' },
         { label: t('trayQuit'), click: () => app.quit() },
       ]),
@@ -45,6 +64,12 @@ function attachTray({ app, Tray, Menu, nativeImage }, win, platform = process.pl
   } catch (error) {
     tray.destroy()
     throw error
+  }
+  tray.setUpdateReady = (tag) => {
+    if (!tray.isDestroyed() && tag !== availableTag) {
+      availableTag = tag
+      updateMenu()
+    }
   }
   const unsubscribe = onChange(updateMenu)
   win.on('close', (event) => {

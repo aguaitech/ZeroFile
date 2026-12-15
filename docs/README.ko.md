@@ -19,6 +19,8 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
+오른쪽 위 또는 트레이의 설정에서 로그인 시 자동 시작과 조용히 시작을 따로 켤 수 있습니다. 둘 다 기본값은 꺼짐입니다. 데스크톱 앱은 시작할 때와 12시간마다 GitHub 안정 버전을 다운로드하고 검증합니다. 설치는 수동입니다. Mac 개발 서명 버전은 교체 전에 다시 서명하세요. `./zerofile update --check`로 확인하고 `./zerofile update`로 다운로드합니다. Linux 사용자 서비스는 영문 안내를 참고하세요.
+
 ## 공유 및 접근 권한
 
 새 네트워크는 공유가 꺼져 있습니다. 연결을 받는 기기에서 ‘접근 권한’을 여세요. 허용 목록 모드는 `allow` 기기만 허용하고, 차단 목록 모드는 `deny` 기기 외에는 모두 허용합니다. `inherit`는 네트워크 기본값을 복원하고 `off`는 개별 허용을 포함한 모든 공유를 끕니다.
@@ -83,10 +85,12 @@ Node.js 22.12 이상에서 `node src/cli.js`를 실행하세요. Linux 패키지
 
 ```sh
 npm ci
+node node_modules/electron/install.js
 npm run native
 npm test
 npm run test:i18n
 npm run test:tray
+npm run test:startup
 npm run test:drag
 npm run test:sort
 npm start

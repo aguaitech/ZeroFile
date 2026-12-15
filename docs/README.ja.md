@@ -19,6 +19,8 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
+右上またはトレイの設定で、ログイン時の起動とバックグラウンド起動を個別に有効にできます。両方とも既定ではオフです。デスクトップ版は起動時と 12 時間ごとに GitHub の安定版をダウンロードし検証します。インストールは手動です。Mac の開発署名版は置換前に再署名してください。確認は `./zerofile update --check`、取得は `./zerofile update` です。Linux のユーザーサービスは英語版を参照してください。
+
 ## アクセス権
 
 新しいネットワークでは共有は無効です。アクセスを受ける側で「アクセス権」を開きます。許可リストでは `allow` の端末だけが接続でき、ブロックリストでは `deny` 以外の端末が接続できます。`inherit` でネットワークの既定値に戻り、`off` で端末別の許可も無効になります。
@@ -83,10 +85,12 @@ Node.js 22.12 以降で `node src/cli.js` を実行できます。Linux 版の�
 
 ```sh
 npm ci
+node node_modules/electron/install.js
 npm run native
 npm test
 npm run test:i18n
 npm run test:tray
+npm run test:startup
 npm run test:drag
 npm run test:sort
 npm start

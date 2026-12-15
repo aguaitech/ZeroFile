@@ -19,6 +19,8 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
+In den Einstellungen oben rechts oder im Infobereich sind Autostart und Hintergrundstart getrennt schaltbar und standardmäßig aus. Beim Start und alle 12 Stunden lädt und prüft die Desktop-App stabile GitHub-Versionen. Installation manuell. Lokale Mac-Entwicklerversionen vor dem Ersetzen neu signieren. Prüfen mit `./zerofile update --check`, laden mit `./zerofile update`. Linux-Benutzerdienste sind in der englischen Anleitung beschrieben.
+
 ## Freigabe und Zugriff
 
 Neue Netzwerke sind zunächst deaktiviert. Öffnen Sie „Zugriffsrechte“ auf dem Rechner, der Anfragen annimmt. Die Zulassungsliste erlaubt nur Geräte mit `allow`. Die Sperrliste erlaubt alle außer Geräten mit `deny`. `inherit` stellt den Netzwerkstandard wieder her. `off` deaktiviert die gesamte Freigabe für dieses Netz.
@@ -83,10 +85,12 @@ Start aus dem Quellcode mit Node.js 22.12+ und `node src/cli.js`. `npm run packa
 
 ```sh
 npm ci
+node node_modules/electron/install.js
 npm run native
 npm test
 npm run test:i18n
 npm run test:tray
+npm run test:startup
 npm run test:drag
 npm run test:sort
 npm start

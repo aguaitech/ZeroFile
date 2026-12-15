@@ -19,6 +19,8 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
+从右上角或托盘菜单打开“设置”。“开机自启动”和“静默启动”默认关闭，可以分别开启。两项都打开后，登录时只显示菜单栏或托盘图标。静默启动也适用于手动打开。桌面版默认在启动时及之后每 12 小时检查 GitHub Releases，自动下载并校验正式版，由你决定何时安装。使用本机开发签名的 Mac 需要给新版重新签名后再替换。CLI 可用 `./zerofile update --check` 检查，或 `./zerofile update` 下载。Linux 包提供可选的 systemd 用户服务和更新定时器，安装步骤见英文文档。
+
 ## 共享与访问权限
 
 新网络默认不共享。在接受访问的电脑上打开“访问权限”。**白名单模式**默认拒绝，只允许标为 `allow` 的设备。**黑名单模式**默认允许，仅拒绝标为 `deny` 的设备。`inherit` 恢复网络默认规则。`off` 关闭整个网络，优先于单独允许。不同网络可分别设置。
@@ -87,10 +89,12 @@ cd ZeroFile-Linux-x64
 
 ```sh
 npm ci
+node node_modules/electron/install.js
 npm run native
 npm test
 npm run test:i18n
 npm run test:tray
+npm run test:startup
 npm run test:drag
 npm run test:sort
 npm start

@@ -3,6 +3,8 @@ const { app, BrowserWindow, ipcMain, nativeImage } = electron
 const { t, describe, trackSystem, snapshot, onChange } = require('./i18n')
 const { openPeerMenu } = require('./peer-menu')
 const { attachTray } = require('./tray')
+const { preferences } = require('./preferences')
+const { updateController } = require('./update-controller')
 const path = require('node:path')
 process.noAsar = true
 const { conflictDialog } = require('./conflict-dialog')
@@ -15,6 +17,9 @@ const root = path.join(__dirname, '..')
 const mac = process.platform === 'darwin'
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
+  const prefs = preferences(app)
+  const silent = prefs.silent
+  if (silent && mac) app.dock.hide()
   const s = service(),
     active = new Map()
   let win, askConflict
@@ -87,6 +92,7 @@ else {
     }
   }
   app.whenReady().then(async () => {
+    if (process.platform === 'win32') app.setAppUserModelId('ZeroFile')
     trackSystem(app)
     ipcMain.on('zf:locale', (event) => {
       event.returnValue = snapshot()
@@ -96,7 +102,32 @@ else {
     const drag = setup(app, transfer, (msg) => send('notice', msg))
     const icon = nativeImage.createFromPath(path.join(root, 'ui', 'icon.png'))
     const initial = s.refresh()
+    let tray
+    const updates = updateController(electron, (update) => {
+      send('update', update)
+      tray?.setUpdateReady(update.status === 'downloaded' ? update.tag : null)
+    })
+    const localBuild =
+      mac &&
+      require('node:fs').existsSync(
+        path.join(process.resourcesPath, '..', 'embedded.provisionprofile'),
+      )
+    const settings = () => ({
+      ...prefs.read(),
+      version: require('../package.json').version,
+      localBuild,
+      update: updates.state(),
+    })
     const ops = {
+      settings,
+      preference: (key, value) => {
+        prefs.set(key, value)
+        if (key === 'autoUpdate') updates.automatic(value)
+        return settings()
+      },
+      checkUpdate: updates.checkNow,
+      showUpdate: updates.reveal,
+      releases: updates.openRelease,
       state: async () => {
         await initial
         return s.state()
@@ -138,6 +169,7 @@ else {
       minWidth: 960,
       minHeight: 610,
       show: false,
+      skipTaskbar: silent && !mac,
       title: 'ZeroFile',
       icon,
       backgroundColor: '#f4f6fb',
@@ -158,15 +190,23 @@ else {
     win.webContents.session.setPermissionRequestHandler((_, __, cb) => cb(false))
     require('./menu').installMenu(electron)
     try {
-      attachTray(electron, win)
+      tray = attachTray(electron, win, process.platform, {
+        silent,
+        openSettings: () => send('open-settings'),
+      })
     } catch (error) {
       // Leave normal close-to-quit behavior intact without a way to reopen.
       win.webContents.once('did-finish-load', () =>
         send('notice', t('trayError') + ' ' + error.message),
       )
     }
-    win.once('ready-to-show', () => win.show())
+    if (!tray && silent) {
+      if (mac) app.dock.show()
+      else win.setSkipTaskbar(false)
+    }
+    if (!silent || !tray) win.once('ready-to-show', () => win.show())
     await win.loadFile(path.join(root, 'ui', 'index.html'))
+    if (app.isPackaged && prefs.read().autoUpdate) updates.automatic(true)
   })
   app.on('window-all-closed', () => app.quit())
   app.on('before-quit', () => {

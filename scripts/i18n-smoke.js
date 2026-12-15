@@ -69,7 +69,7 @@ require('../src/service').service = () => ({
 })
 const moduleTray = require('../src/tray')
 const attach = moduleTray.attachTray
-moduleTray.attachTray = (electron, win) =>
+moduleTray.attachTray = (electron, win, ...args) =>
   attach(
     {
       ...electron,
@@ -81,6 +81,7 @@ moduleTray.attachTray = (electron, win) =>
       },
     },
     win,
+    ...args,
   )
 app.on('browser-window-created', (_, win) => {
   const wc = win.webContents
@@ -124,7 +125,7 @@ app.on('browser-window-created', (_, win) => {
         assert.equal(edit.label, strings.editMenu)
         assert.equal(edit.submenu.items[0].label, strings.undo)
         assert.equal(trayMenu.items[0].label, strings.trayOpen)
-        assert.equal(trayMenu.items[2].label, strings.trayQuit)
+        assert.equal(trayMenu.items.at(-1).label, strings.trayQuit)
         const result = await js(`[document.querySelector('#settings').textContent,
           document.querySelector('.rule .mode .active').textContent,
           document.querySelector('#rules input').value,

@@ -23,6 +23,7 @@ const sources = [
   'network',
   'service',
   'transport',
+  'updates',
   'zerotier',
 ]
 const hash = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex')
@@ -72,6 +73,7 @@ function buildLinux() {
     fs.chmodSync(dir + '/zerofile', 0o755)
     for (const file of sources) fs.copyFileSync('src/' + file + '.js', dir + '/src/' + file + '.js')
     fs.cpSync('src/locales', dir + '/src/locales', { recursive: true })
+    fs.cpSync('scripts/systemd', dir + '/systemd', { recursive: true })
     fs.copyFileSync('README.md', dir + '/README.md')
     if (fs.existsSync('docs')) fs.cpSync('docs', dir + '/docs', { recursive: true })
     fs.writeFileSync(dir + '/VERSION', version + '\n')

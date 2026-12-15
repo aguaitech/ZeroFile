@@ -15,6 +15,7 @@ const schema = {
   version: 1,
   commands: [
     'networks',
+    'update [--check]',
     'policy',
     'policy NETWORK blacklist|whitelist|off',
     'device NETWORK NODE allow|deny|inherit',
@@ -74,6 +75,7 @@ async function main() {
     allowPositionals: true,
     options: {
       network: { type: 'string' },
+      check: { type: 'boolean' },
       node: { type: 'string' },
       parallel: { type: 'string' },
       wait: { type: 'string' },
@@ -97,6 +99,31 @@ async function main() {
   if (v.sort !== undefined || v.order !== undefined)
     check(cmd === 'ls' && fileSort.valid(key, order), 'usage')
   check(!v['dry-run'] || ['get', 'put'].includes(cmd), 'dryOnly')
+  check(!v.check || cmd === 'update', 'usage')
+  if (cmd === 'update') {
+    const fs = require('node:fs'),
+      os = require('node:os')
+    const versionFile = path.join(__dirname, '..', 'VERSION')
+    const version = fs.existsSync(versionFile)
+      ? fs.readFileSync(versionFile, 'utf8').trim()
+      : require('../package.json').version
+    const base =
+      process.platform === 'win32'
+        ? process.env.LOCALAPPDATA
+        : process.platform === 'darwin'
+          ? path.join(os.homedir(), 'Library', 'Caches')
+          : process.env.XDG_CACHE_HOME
+    const cache = path.join(base || path.join(os.homedir(), '.cache'), 'zerofile', 'updates')
+    const result = await require('./updates').getUpdate({
+      version,
+      cache,
+      checkOnly: v.check,
+      onProgress: v.progress
+        ? (percent, tag) => console.error(JSON.stringify({ percent, tag }))
+        : undefined,
+    })
+    return { version, ...result }
+  }
   if (cmd === 'policy') return a ? configure(a, b) : policy()
   if (cmd === 'device') {
     check(b && c, 'deviceArgs')

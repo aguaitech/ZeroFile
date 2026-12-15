@@ -38,6 +38,8 @@ translate(document)
 $('#status').textContent = tr('reading')
 document.body.classList.toggle('mac', zf.mac)
 const shapes = {
+  controls:
+    'M3 6h4m6 0h8M3 18h10m6 0h2M13 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M19 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   shield: 'M12 2 3 6v6q0 6 9 10 9-4 9-10V6z M8 12l3 3 5-6',
   eye: 'M2 12q10-16 20 0-10 16-20 0 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   back: 'M15 6l-6 6 6 6',
@@ -285,6 +287,86 @@ function choose(p) {
   remote.load()
   render(state)
 }
+const preferencesDialog = $('#preferences')
+let preferencesState
+const switches = ['login', 'silent', 'autoUpdate']
+function renderPreferences(model) {
+  preferencesState = model
+  const update = model.update
+  for (const key of switches) {
+    const field = $('#' + key)
+    field.checked = model[key]
+    field.disabled = key === 'login' && !model.loginSupported
+  }
+  const hint = $('#loginNote')
+  hint.hidden = model.loginSupported && !model.approval
+  hint.textContent = tr(model.approval ? 'loginApproval' : 'loginUnavailable')
+  $('#version').textContent = 'ZeroFile ' + model.version
+  const downloaded = update.status === 'downloaded'
+  const busy = ['checking', 'downloading'].includes(update.status)
+  const message = $('#updateStatus')
+  message.hidden = update.status === 'idle'
+  message.classList.toggle(
+    'error',
+    ['updateFailed', 'badUpdate', 'noPackage'].includes(update.status),
+  )
+  message.textContent = message.hidden
+    ? ''
+    : tr(downloaded ? 'updateReady' : update.status, { version: update.tag })
+  const bar = $('#updateProgress')
+  bar.hidden = update.status !== 'downloading'
+  if (Number.isFinite(update.percent)) bar.value = update.percent
+  else bar.removeAttribute('value')
+  $('#signatureHint').hidden = !model.localBuild
+  $('#checkUpdate').disabled = busy
+  $('#revealUpdate').hidden = !downloaded
+  $('#openPreferences').classList.toggle('ready', downloaded)
+}
+function preferenceError(error) {
+  const display = $('#preferenceError')
+  display.hidden = !error
+  display.textContent = error ? clean(error) : ''
+}
+async function openPreferences() {
+  preferenceError(null)
+  renderPreferences(await call('settings'))
+  if (!preferencesDialog.open) preferencesDialog.showModal()
+}
+for (const key of switches) {
+  const input = $('#' + key)
+  input.onchange = async () => {
+    input.disabled = true
+    preferenceError(null)
+    try {
+      renderPreferences(await call('preference', key, input.checked))
+    } catch (error) {
+      renderPreferences(await call('settings'))
+      preferenceError(error)
+    }
+  }
+}
+$('#openPreferences').onclick = openPreferences
+$('#checkUpdate').onclick = async () => {
+  preferenceError(null)
+  $('#checkUpdate').disabled = true
+  try {
+    await call('checkUpdate')
+  } catch (e) {
+    preferenceError(e)
+  } finally {
+    renderPreferences(await call('settings'))
+  }
+}
+$('#revealUpdate').onclick = () => call('showUpdate').catch(preferenceError)
+$('#releases').onclick = () => call('releases').catch(preferenceError)
+zf.onSettings(openPreferences)
+zf.onUpdate((update) => {
+  if (preferencesState) renderPreferences({ ...preferencesState, update })
+  else $('#openPreferences').classList.toggle('ready', update.status === 'downloaded')
+})
+window.addEventListener('focus', () => {
+  if (preferencesDialog.open) call('settings').then(renderPreferences)
+})
 $('#connect').onclick = manual
 $('#settings').onclick = settings
 document.querySelectorAll('.close').forEach((b) => (b.onclick = () => b.closest('dialog').close()))
@@ -630,6 +712,7 @@ $('#clear').onclick = () => {
 zf.onLocale((next) => {
   useLanguage(next)
   translate(document)
+  if (preferencesState) renderPreferences(preferencesState)
   local.relabel()
   remote.relabel()
   drawTasks()

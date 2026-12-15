@@ -28,6 +28,16 @@ cd ZeroFile-Linux-x64
 
 The desktop app detects changes to your primary system language at startup, on focus and every five seconds. The CLI checks at launch. The languages linked above are supported. Regional variants use the corresponding language, with English as the fallback. For Linux CLI messages, `LC_ALL` takes precedence over `LC_MESSAGES` and then `LANG`.
 
+## Startup and updates
+
+Open **Settings** from the top-right controls or the tray menu. **Launch at login** and **Start silently** are independent and off by default. Turn on both to start sharing on sign-in without opening the window. Silent mode also applies to manual launches. Reopen from the menu bar or system tray. Keep the Windows folder in a permanent location before enabling login startup. If macOS requests approval, allow ZeroFile under Login Items.
+
+The desktop app checks [GitHub Releases](https://github.com/aguaitech/ZeroFile/releases) at startup and every 12 hours by default. You can turn this off or check on demand. Newer stable archives for your OS and architecture are downloaded to the app’s update cache and verified using GitHub’s SHA-256 digest or the release’s `SHA256SUMS`. The tray menu and Settings show when the package is ready. **Show downloaded file** reveals the archive. Quit after transfers finish and install it manually. A Mac with a local development profile needs a newly signed copy to retain node verification.
+
+Run `./zerofile update --check` to check only, or `./zerofile update` to download and verify. The JSON response includes the downloaded path on success. The Linux cache is under `$XDG_CACHE_HOME/zerofile/updates` or `~/.cache/zerofile/updates`.
+
+**Linux user services.** For optional background startup on systemd, place the extracted folder at `~/.local/opt/zerofile`. Configure a network and verify that `./zerofile serve` works as your user. Install the three files from the archive’s `systemd/` folder in `~/.config/systemd/user/`, then run `systemctl --user daemon-reload`. Enable the file service with `systemctl --user enable --now zerofile.service` and the optional update timer with `systemctl --user enable --now zerofile-update.timer`. Use `disable --now` to reverse either setting. These units run without privilege escalation. The timer only downloads archives.
+
 ## Share a computer
 
 New networks start with sharing disabled. On each computer that should accept incoming requests, open **Permissions** or use the equivalent CLI commands below. Settings apply to incoming file operations on that computer.
@@ -115,10 +125,12 @@ Use Node.js 22.12 or later for development. The Linux CLI can run directly from 
 
 ```sh
 npm ci
+node node_modules/electron/install.js
 npm run native
 npm test
 npm run test:i18n
 npm run test:tray
+npm run test:startup
 npm run test:drag
 npm run test:sort
 npm start
@@ -126,3 +138,7 @@ npm run package
 ```
 
 `scripts/linux-test.sh` tests the two CLI packages on an isolated Docker bridge with a simulated ZeroTier network listing. It uses `node:22` for ARM64 and `debian:bookworm-slim` for x64. The transfer, neighbor lookup, discovery and policy checks run against the packaged code. `scripts/cross-test.js` exercises macOS and Windows over loopback with Wine and simulated peer identity. See `dist/SHA256SUMS` for release checksums.
+
+## Publishing a release
+
+Commit the same stable version in `package.json` and `package-lock.json`, push the commit, then push its matching `vMAJOR.MINOR.PATCH` tag. For example, `git tag v0.1.10` followed by `git push origin v0.1.10` triggers [ZeroFile release](https://github.com/aguaitech/ZeroFile/actions/workflows/release.yml). The workflow tests the tagged code, builds and validates the four archives and `SHA256SUMS`, and publishes them together. It uses GitHub’s built-in token only in the release step. Manual workflow runs build and verify without publishing. Personal development profiles and signing identities do not belong in releases.

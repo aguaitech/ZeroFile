@@ -1,0 +1,7 @@
+[Unit]
+Description=Download and verify the latest stable ZeroFile release
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/opt/zerofile/zerofile update
+NoNewPrivileges=yes

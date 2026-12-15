@@ -1,6 +1,6 @@
 {
   "name": "zerofile",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
   "description": "ZeroTier file transfer for macOS, Windows and Linux",
   "main": "src/main.js",
@@ -14,6 +14,7 @@
     "package:linux": "node scripts/package-linux.js",
     "package": "node scripts/package.js",
     "native": "node scripts/package.js native",
+    "test:startup": "electron scripts/startup-smoke.js",
     "test:tray": "electron scripts/tray-smoke.js",
     "test:drag": "node scripts/package.js drag-test && electron scripts/drag-smoke.js",
     "smoke": "env -u ELECTRON_RUN_AS_NODE electron scripts/smoke.js",
