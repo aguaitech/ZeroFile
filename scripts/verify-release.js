@@ -34,7 +34,7 @@ function verifySigningFiles(listing, name, signed) {
     !listing.some(
       (entry) =>
         !allowed.includes(entry) &&
-        /(^|\/)(embedded\.provisionprofile|Neighbor\.node|identity\.txt|team\.txt|policy\.json|preferences\.json|local-sign|\.env|[^/]+\.(?:p12|pfx|pem|key|mobileprovision|provisionprofile|cer|p8|certSigningRequest|keychain-db))(\/|$)/i.test(
+        /(^|\/)(embedded\.provisionprofile|Neighbor\.node|identity\.txt|team\.txt|policy\.json|preferences\.json|local-sign|local-development-build|\.env|[^/]+\.(?:p12|pfx|pem|key|mobileprovision|provisionprofile|cer|p8|certSigningRequest|keychain-db))(\/|$)/i.test(
           entry,
         ),
     ),

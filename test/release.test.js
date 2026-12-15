@@ -31,6 +31,7 @@ test('only the signed Mac archive carries the profile and native neighbor module
   }
   for (const extra of [
     'dev.provisionprofile',
+    'ZeroFile.app/Contents/Resources/local-development-build',
     'key.p12',
     'private.p8',
     'local-sign/identity.txt',

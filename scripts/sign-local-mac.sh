@@ -33,5 +33,6 @@ clang++ -std=c++17 -bundle -undefined dynamic_lookup -mmacosx-version-min=12.0 \
   -I "$(dirname "$(command -v node)")/../include/node" native/Neighbor.cc -o "$module"
 codesign --force --sign "$identity" "$module"
 cp "$profile" "$dest/Contents/embedded.provisionprofile"
+touch "$dest/Contents/Resources/local-development-build"
 codesign --force --sign "$identity" --entitlements build/local-sign/entitlements.plist "$dest"
 codesign --verify --deep --strict "$dest"

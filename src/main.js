@@ -110,7 +110,7 @@ else {
     const localBuild =
       mac &&
       require('node:fs').existsSync(
-        path.join(process.resourcesPath, '..', 'embedded.provisionprofile'),
+        path.join(process.resourcesPath, 'local-development-build'),
       )
     const settings = () => ({
       ...prefs.read(),
