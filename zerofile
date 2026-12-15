@@ -1,0 +1,15 @@
+#!/bin/sh
+root="$(cd "$(dirname "$0")" && pwd)"
+if [ -x "$root/bin/node" ]; then
+  exec "$root/bin/node" "$root/src/cli.js" "$@"
+fi
+if [ "$(uname -s)" = Darwin ]; then
+  installed=/Applications/ZeroFile.app/Contents
+  if [ -f "$installed/embedded.provisionprofile" ] && [ -x "$installed/Resources/zerofile" ] && cmp -s "$root/package.json" "$installed/Resources/app/package.json"; then
+    exec "$installed/Resources/zerofile" "$@"
+  fi
+  if [ -x "$root/dist/ZeroFile.app/Contents/Resources/zerofile" ]; then
+    exec "$root/dist/ZeroFile.app/Contents/Resources/zerofile" "$@"
+  fi
+fi
+exec node "$root/src/cli.js" "$@"

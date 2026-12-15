@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; connect-src 'none'"
+    />
+    <title>ZeroFile</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icon.png" width="34" height="34" /><strong>ZeroFile</strong>
+      <span class="divider"></span><span id="status"></span>
+      <div class="fill"></div>
+      <button id="hidden" data-i="eye"><span data-text="hidden"></span></button>
+      <button id="settings" data-i="shield"><span data-text="access"></span></button>
+    </header>
+    <main>
+      <aside>
+        <div class="caption">
+          <span data-text="devices"></span>
+          <button id="discover" data-title="refreshPeers" data-i="refresh"></button>
+        </div>
+        <div id="peers"></div>
+        <button id="connect" data-i="plus"><span data-text="byIP"></span></button>
+        <div class="fill"></div>
+        <div class="caption"><span data-text="networks"></span></div>
+        <div id="networks"></div>
+      </aside>
+      <article>
+        <div class="split">
+          <section id="local"></section>
+          <section id="remote"></section>
+        </div>
+        <section class="queue">
+          <div class="head">
+            <span data-i="transfer"></span><b><span data-text="transfers"></span></b
+            ><span id="count"></span>
+            <div class="fill"></div>
+            <button id="clear"><span data-text="clear"></span></button>
+          </div>
+          <div id="tasks"></div>
+        </section>
+      </article>
+    </main>
+    <template id="pane">
+      <div class="head">
+        <span class="deviceIcon"></span>
+        <b class="title"></b>
+        <div class="fill"></div>
+        <button class="transfer primary" disabled></button>
+      </div>
+      <div class="tools">
+        <button class="back" data-i="back" data-title="back"></button>
+        <button class="up" data-i="up" data-title="up"></button>
+        <button class="home" data-i="home" data-title="home"></button>
+        <select class="drives" data-title="drives"></select>
+        <input
+          class="path"
+          data-aria-label="pathLabel"
+          spellcheck="false"
+          data-placeholder="path"
+        />
+        <button class="reload" data-i="refresh" data-title="refresh"></button>
+      </div>
+      <div class="labels" role="row">
+        <div role="columnheader">
+          <button type="button" data-sort="name"><span data-text="name"></span></button>
+        </div>
+        <div role="columnheader">
+          <button type="button" data-sort="size"><span data-text="size"></span></button>
+        </div>
+        <div role="columnheader">
+          <button type="button" data-sort="mtime"><span data-text="modified"></span></button>
+        </div>
+      </div>
+      <div class="list" tabindex="0"></div>
+      <div class="foot"></div>
+    </template>
+    <dialog id="rules">
+      <div class="modalHead">
+        <h2 data-i="shield"><span data-text="access"></span></h2>
+        <button data-i="x" class="close" data-aria-label="close"></button>
+      </div>
+      <p data-text="accessInfo"></p>
+      <div class="mode-help">
+        <div><b data-text="blacklist"></b><span data-text="blockInfo"></span></div>
+        <div><b data-text="whitelist"></b><span data-text="allowInfo"></span></div>
+      </div>
+      <div id="rulesBody"></div>
+    </dialog>
+    <dialog id="manual">
+      <div class="modalHead">
+        <h2><span data-text="byIP"></span></h2>
+        <button data-i="x" class="close" data-aria-label="close"></button>
+      </div>
+      <p><span data-text="ipInfo"></span></p>
+      <form>
+        <select id="which"></select
+        ><input id="ip" data-placeholder="exampleIP" required /><button class="primary">
+          <span data-text="connect"></span>
+        </button>
+      </form>
+      <div class="message"></div>
+    </dialog>
+    <div id="toast" hidden></div>
+    <script src="../src/file-sort.js"></script>
+    <script src="drag.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
