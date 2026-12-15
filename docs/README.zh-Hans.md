@@ -19,7 +19,7 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
-从右上角或托盘菜单打开“设置”。“开机自启动”和“静默启动”默认关闭，可以分别开启。两项都打开后，登录时只显示菜单栏或托盘图标。静默启动也适用于手动打开。桌面版默认在启动时及之后每 12 小时检查 GitHub Releases，自动下载并校验正式版，由你决定何时安装。使用本机开发签名的 Mac 需要给新版重新签名后再替换。CLI 可用 `./zerofile update --check` 检查，或 `./zerofile update` 下载。Linux 包提供可选的 systemd 用户服务和更新定时器，安装步骤见英文文档。
+从右上角或托盘菜单打开“设置”。“开机自启动”和“静默启动”默认关闭，可以分别开启。两项都打开后，登录时只显示菜单栏或托盘图标。静默启动也适用于手动打开。桌面版默认在启动时及之后每 12 小时检查 GitHub Releases，自动下载并校验正式版，由你决定何时安装。使用 Developer ID 签名的 Mac 正式版无需重新签名。CLI 可用 `./zerofile update --check` 检查，或 `./zerofile update` 下载。Linux 包提供可选的 systemd 用户服务和更新定时器，安装步骤见英文文档。
 
 ## 共享与访问权限
 
@@ -35,7 +35,7 @@ cd ZeroFile-Linux-x64
 ./zerofile serve
 ```
 
-右键点击设备列表中已核验的设备，选择“加入黑名单”“加入白名单”或“跟随网络”。只改变这台设备在菜单所示网络中访问本机的权限，不切换网络模式。macOS 27 若显示“未核验”，请使用为这台 Mac 签名且带网络拓扑观察权限的版本。通用压缩包不含个人开发描述文件。
+右键点击设备列表中已核验的设备，选择“加入黑名单”“加入白名单”或“跟随网络”。只改变这台设备在菜单所示网络中访问本机的权限，不切换网络模式。macOS 27 若显示“未核验”，请使用带网络拓扑观察权限的 Developer ID 正式版。v0.1.10 和本地临时签名包不含此权限。
 
 ## 桌面操作
 
@@ -85,7 +85,7 @@ cd ZeroFile-Linux-x64
 
 ## 开发与构建
 
-从源码运行 CLI 只需 Node.js 22.12+ 和 `node src/cli.js`。`npm run package:linux` 使用 curl、tar 和 xz 构建两个 Linux 包。全平台构建需要 Mac、Xcode Command Line Tools 和 ImageMagick。Mac 版使用本机签名，未公证，Windows 版未做发行商签名。`scripts/linux-test.sh` 在隔离的 Docker 网络中模拟 ZeroTier 网络列表，验证跨架构传输。校验值见 `dist/SHA256SUMS`。
+从源码运行 CLI 只需 Node.js 22.12+ 和 `node src/cli.js`。`npm run package:linux` 使用 curl、tar 和 xz 构建两个 Linux 包。全平台构建需要 Mac、Xcode Command Line Tools 和 ImageMagick。本地构建的 Mac 版使用临时签名，未经公证，Windows 版未做发行商签名。`scripts/linux-test.sh` 在隔离的 Docker 网络中模拟 ZeroTier 网络列表，验证跨架构传输。校验值见 `dist/SHA256SUMS`。
 
 ```sh
 npm ci

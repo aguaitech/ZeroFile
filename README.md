@@ -32,7 +32,7 @@ The desktop app detects changes to your primary system language at startup, on f
 
 Open **Settings** from the top-right controls or the tray menu. **Launch at login** and **Start silently** are independent and off by default. Turn on both to start sharing on sign-in without opening the window. Silent mode also applies to manual launches. Reopen from the menu bar or system tray. Keep the Windows folder in a permanent location before enabling login startup. If macOS requests approval, allow ZeroFile under Login Items.
 
-The desktop app checks [GitHub Releases](https://github.com/aguaitech/ZeroFile/releases) at startup and every 12 hours by default. You can turn this off or check on demand. Newer stable archives for your OS and architecture are downloaded to the app’s update cache and verified using GitHub’s SHA-256 digest or the release’s `SHA256SUMS`. The tray menu and Settings show when the package is ready. **Show downloaded file** reveals the archive. Quit after transfers finish and install it manually. A Mac with a local development profile needs a newly signed copy to retain node verification.
+The desktop app checks [GitHub Releases](https://github.com/aguaitech/ZeroFile/releases) at startup and every 12 hours by default. You can turn this off or check on demand. Newer stable archives for your OS and architecture are downloaded to the app’s update cache and verified using GitHub’s SHA-256 digest or the release’s `SHA256SUMS`. The tray menu and Settings show when the package is ready. **Show downloaded file** reveals the archive. Quit after transfers finish and install it manually. Developer ID releases include the profile for node verification. Install them without re-signing.
 
 Run `./zerofile update --check` to check only, or `./zerofile update` to download and verify. The JSON response includes the downloaded path on success. The Linux cache is under `$XDG_CACHE_HOME/zerofile/updates` or `~/.cache/zerofile/updates`.
 
@@ -106,7 +106,7 @@ Small files up to 1 MiB use one write request. Larger files use 8 MiB blocks wit
 - **Windows.** Check `Get-Service ZeroTierOneService` and `.\zerofile.cmd networks` in PowerShell. ZeroFile checks standard folders, `bin`, PATH, the registered service and active ZeroTier virtual adapters. For a renamed adapter it can use the network ID recorded by the driver. If the CLI is restricted, the adapter fallback may display the network ID in place of its name.
 - **Linux.** The account must be able to obtain the network list. If necessary ask the administrator for a read-only wrapper restricted to `-j listnetworks`. Do not run the file server as root to work around CLI access. Leave `/proc/net/arp` readable or install `iproute2` for the `ip neigh` fallback.
 - **No devices.** Start the desktop app or `serve` on the other computer and enable the same network. Try its ZeroTier IP directly. Allow TCP 43781 for file operations and UDP 43781 for discovery on that virtual subnet only. No public port forwarding is needed. Discovery uses multicast, plus directed subnet broadcast when explicitly enabled on a private network.
-- **Unverified on macOS 27.** Device announcements may be visible even when the system withholds the neighbor table. File access and quick rule changes still require a verified node. On affected systems use a build signed for the Mac with Network Topology Observation. The general ad hoc archive does not include a personal development profile.
+- **Unverified on macOS 27.** Device announcements may be visible even when the system withholds the neighbor table. File access and quick rule changes still require a verified node. Use a Developer ID release with Network Topology Observation. The v0.1.10 archive and local ad hoc builds lack this entitlement.
 - **Access denied.** Check the remote computer’s incoming rules and file permissions. On macOS check Local Network access. Grant Full Disk Access only if you intend to share protected locations, then restart the app.
 
 ## Trust and configuration
@@ -121,7 +121,7 @@ The file server binds to enabled ZeroTier IPv4 addresses. Discovery can reveal t
 
 ## Build and test
 
-Use Node.js 22.12 or later for development. The Linux CLI can run directly from source with `node src/cli.js` without npm dependencies. `npm run package:linux` uses curl and tar with xz support to fetch and verify official Node.js archives. It creates both Linux builds. For all platforms, build on macOS with Xcode Command Line Tools and ImageMagick. The Mac build targets the build machine’s architecture, is ad hoc signed and is not notarized. Windows builds are unsigned.
+Use Node.js 22.12 or later for development. The Linux CLI can run directly from source with `node src/cli.js` without npm dependencies. `npm run package:linux` uses curl and tar with xz support to fetch and verify official Node.js archives. It creates both Linux builds. For all platforms, build on macOS with Xcode Command Line Tools and ImageMagick. The local Mac build targets the build machine’s architecture, is ad hoc signed and is not notarized. Windows builds are unsigned.
 
 ```sh
 npm ci
@@ -141,4 +141,10 @@ npm run package
 
 ## Publishing a release
 
-Commit the same stable version in `package.json` and `package-lock.json`, push the commit, then push its matching `vMAJOR.MINOR.PATCH` tag. For example, `git tag v0.1.10` followed by `git push origin v0.1.10` triggers [ZeroFile release](https://github.com/aguaitech/ZeroFile/actions/workflows/release.yml). The workflow tests the tagged code, builds and validates the four archives and `SHA256SUMS`, and publishes them together. It uses GitHub’s built-in token only in the release step. Manual workflow runs build and verify without publishing. Personal development profiles and signing identities do not belong in releases.
+Commit the same stable version in `package.json` and `package-lock.json`, push the commit, then push its matching `vMAJOR.MINOR.PATCH` tag. The [release workflow](https://github.com/aguaitech/ZeroFile/actions/workflows/release.yml) tests and builds all four archives. A separate macOS job signs the app, submits it for Apple notarization, staples the ticket, and updates `SHA256SUMS`. Publishing requires successful validation of the final archives. Manual runs only build and verify the unsigned or ad hoc packages.
+
+Restrict the GitHub `release` environment to tags matching `v*.*.*`. Only trusted maintainers should be able to create these tags. Set the following environment secrets before tagging a release.
+
+- `MAC_CERTIFICATE_BASE64` and `MAC_CERTIFICATE_PASSWORD` hold a Base64-encoded encrypted Developer ID Application PKCS#12 identity and its password.
+- `MAC_PROVISION_PROFILE_BASE64` holds the Base64-encoded Developer ID distribution profile for `com.zerofile.desktop`. It must match the certificate and include Network Topology Observation.
+- `APPLE_TEAM_ID`, `APPLE_ID` and `APPLE_APP_SPECIFIC_PASSWORD` authenticate Apple notarization. Use an app-specific password. Keep private keys and credentials out of the repository and release assets.

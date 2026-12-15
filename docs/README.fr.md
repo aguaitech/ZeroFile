@@ -19,7 +19,7 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
-Les réglages en haut à droite ou dans la zone de notification permettent de démarrer à la connexion et en arrière-plan. Les deux options sont désactivées par défaut. Au démarrage et toutes les 12 h, l’application télécharge et vérifie les versions stables de GitHub. Installation manuelle. Signez à nouveau les versions Mac locales avant remplacement. Vérifiez avec `./zerofile update --check` ou téléchargez avec `./zerofile update`. Les services Linux sont décrits dans la version anglaise.
+Les réglages en haut à droite ou dans la zone de notification permettent de démarrer à la connexion et en arrière-plan. Les deux options sont désactivées par défaut. Au démarrage et toutes les 12 h, l’application télécharge et vérifie les versions stables de GitHub. Installation manuelle. Les versions Mac signées avec Developer ID ne nécessitent pas de nouvelle signature. Vérifiez avec `./zerofile update --check` ou téléchargez avec `./zerofile update`. Les services Linux sont décrits dans la version anglaise.
 
 ## Partage et droits d’accès
 

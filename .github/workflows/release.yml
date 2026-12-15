@@ -58,9 +58,70 @@ jobs:
             dist/ZeroFile-Linux-arm64.tar.gz
             dist/SHA256SUMS
 
+  sign:
+    name: Sign and notarize macOS
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    environment: release
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: zerofile-release
+          path: dist
+      - name: Verify inputs and compile the macOS neighbor module
+        run: |
+          node scripts/verify-release.js archives
+          (cd dist && shasum -a 256 -c SHA256SUMS)
+          ditto -x -k dist/ZeroFile-macOS-arm64.zip dist
+          codesign --verify --deep --strict dist/ZeroFile.app
+          clang++ -std=c++17 -bundle -undefined dynamic_lookup -mmacosx-version-min=12.0 \
+            -I "$(dirname "$(command -v node)")/../include/node" native/Neighbor.cc \
+            -o dist/ZeroFile.app/Contents/Resources/app/build/Neighbor.node
+      - name: Sign with Developer ID
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MAC_CERTIFICATE_BASE64: ${{ secrets.MAC_CERTIFICATE_BASE64 }}
+          MAC_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          MAC_PROVISION_PROFILE_BASE64: ${{ secrets.MAC_PROVISION_PROFILE_BASE64 }}
+        run: bash scripts/sign-release-mac.sh
+      - name: Notarize, staple and repackage
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: bash scripts/notarize-mac.sh
+      - name: Verify final archives and stapled ticket
+        run: |
+          node scripts/verify-release.js signed
+          (cd dist && shasum -a 256 -c SHA256SUMS)
+          ditto -x -k dist/ZeroFile-macOS-arm64.zip "$RUNNER_TEMP/verify"
+          codesign --verify --deep --strict "$RUNNER_TEMP/verify/ZeroFile.app"
+          xcrun stapler validate "$RUNNER_TEMP/verify/ZeroFile.app"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zerofile-signed-release
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            dist/ZeroFile-macOS-arm64.zip
+            dist/ZeroFile-Windows-x64.zip
+            dist/ZeroFile-Linux-x64.tar.gz
+            dist/ZeroFile-Linux-arm64.tar.gz
+            dist/SHA256SUMS
+
   publish:
     name: Publish GitHub Release
-    needs: build
+    needs: sign
     if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -69,7 +130,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: zerofile-release
+          name: zerofile-signed-release
           path: release
       - name: Check transferred archives
         working-directory: release
@@ -81,6 +142,6 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --title "ZeroFile $GITHUB_REF_NAME" --generate-notes \
-            --notes 'Download the archive for your OS and verify it against SHA256SUMS. macOS builds are ad hoc signed. If you use a locally signed build for macOS 27 node verification, re-sign before replacing it. See the README for setup.' \
+            --notes 'Verify your download against SHA256SUMS. The macOS app is Developer ID signed and notarized by Apple. It includes Network Topology Observation for macOS 27 node verification.' \
             ZeroFile-macOS-arm64.zip ZeroFile-Windows-x64.zip \
             ZeroFile-Linux-x64.tar.gz ZeroFile-Linux-arm64.tar.gz SHA256SUMS

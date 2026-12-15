@@ -19,7 +19,7 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
-Nas configurações no canto superior direito ou na bandeja, ative separadamente o início ao entrar e em segundo plano. Ambos vêm desativados. Ao iniciar e a cada 12 h o aplicativo baixa e verifica versões estáveis do GitHub. Instale manualmente. Assine novamente a versão local do Mac antes de substituir. Consulte com `./zerofile update --check` e baixe com `./zerofile update`. Veja os serviços Linux no guia em inglês.
+Nas configurações no canto superior direito ou na bandeja, ative separadamente o início ao entrar e em segundo plano. Ambos vêm desativados. Ao iniciar e a cada 12 h o aplicativo baixa e verifica versões estáveis do GitHub. Instale manualmente. Versões do Mac assinadas com Developer ID dispensam nova assinatura. Consulte com `./zerofile update --check` e baixe com `./zerofile update`. Veja os serviços Linux no guia em inglês.
 
 ## Compartilhamento e permissões
 

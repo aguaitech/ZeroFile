@@ -3,3 +3,11 @@ dist/
 build/
 .DS_Store
 *.log
+# Apple distribution credentials and profile inputs
+*.p12
+*.pfx
+*.p8
+*.keychain-db
+*.provisionprofile
+*.mobileprovision
+*.certSigningRequest

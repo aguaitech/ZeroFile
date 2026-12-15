@@ -19,7 +19,7 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
-En Ajustes, arriba a la derecha o en la bandeja, activa por separado el inicio de sesión y el inicio en segundo plano. Ambos están desactivados por defecto. Al abrir y cada 12 h, la aplicación descarga y verifica versiones estables de GitHub. La instalación es manual. Vuelve a firmar las versiones locales de Mac antes de sustituirlas. Usa `./zerofile update --check` para consultar o `./zerofile update` para descargar. Consulta los servicios de Linux en la guía en inglés.
+En Ajustes, arriba a la derecha o en la bandeja, activa por separado el inicio de sesión y el inicio en segundo plano. Ambos están desactivados por defecto. Al abrir y cada 12 h, la aplicación descarga y verifica versiones estables de GitHub. La instalación es manual. Las versiones de Mac con Developer ID no necesitan otra firma. Usa `./zerofile update --check` para consultar o `./zerofile update` para descargar. Consulta los servicios de Linux en la guía en inglés.
 
 ## Compartir y controlar el acceso
 

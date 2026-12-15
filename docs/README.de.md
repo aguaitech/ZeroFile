@@ -19,7 +19,7 @@ cd ZeroFile-Linux-x64
 ./zerofile networks
 ```
 
-In den Einstellungen oben rechts oder im Infobereich sind Autostart und Hintergrundstart getrennt schaltbar und standardmäßig aus. Beim Start und alle 12 Stunden lädt und prüft die Desktop-App stabile GitHub-Versionen. Installation manuell. Lokale Mac-Entwicklerversionen vor dem Ersetzen neu signieren. Prüfen mit `./zerofile update --check`, laden mit `./zerofile update`. Linux-Benutzerdienste sind in der englischen Anleitung beschrieben.
+In den Einstellungen oben rechts oder im Infobereich sind Autostart und Hintergrundstart getrennt schaltbar und standardmäßig aus. Beim Start und alle 12 Stunden lädt und prüft die Desktop-App stabile GitHub-Versionen. Installation manuell. Mac-Versionen mit Developer ID benötigen keine erneute Signatur. Prüfen mit `./zerofile update --check`, laden mit `./zerofile update`. Linux-Benutzerdienste sind in der englischen Anleitung beschrieben.
 
 ## Freigabe und Zugriff
 

@@ -13,3 +13,29 @@ test('the release tag has to match the package and lockfile exactly', () => {
   assert.throws(() => verifyVersion(push, version, { ...lock, version: '0.1.9' }))
   assert.throws(() => verifyVersion({ ...push, GITHUB_REF_TYPE: 'branch' }, version, lock))
 })
+
+test('only the signed Mac archive carries the profile and native neighbor module', () => {
+  const { verifySigningFiles } = require('../scripts/verify-release')
+  const mac = 'ZeroFile-macOS-arm64.zip'
+  const files = [
+    'ZeroFile.app/Contents/embedded.provisionprofile',
+    'ZeroFile.app/Contents/Resources/app/build/Neighbor.node',
+  ]
+  verifySigningFiles(files, mac, true)
+  verifySigningFiles([], mac, false)
+  assert.throws(() => verifySigningFiles(files, mac, false))
+  assert.throws(() => verifySigningFiles(files, 'ZeroFile-Windows-x64.zip', true))
+  for (const file of files) {
+    assert.throws(() => verifySigningFiles([file], mac, true))
+    assert.throws(() => verifySigningFiles([...files, file], mac, true))
+  }
+  for (const extra of [
+    'dev.provisionprofile',
+    'key.p12',
+    'private.p8',
+    'local-sign/identity.txt',
+    'foo/Neighbor.node',
+    'sign.keychain-db',
+  ])
+    assert.throws(() => verifySigningFiles([...files, extra], mac, true))
+})

@@ -20,7 +20,29 @@ function verifyVersion(env, version, lock) {
   }
 }
 
-function verifyArchives(dir, version) {
+function verifySigningFiles(listing, name, signed) {
+  const allowed =
+    signed && name === packageName('darwin', 'arm64')
+      ? [
+          'ZeroFile.app/Contents/embedded.provisionprofile',
+          'ZeroFile.app/Contents/Resources/app/build/Neighbor.node',
+        ]
+      : []
+  for (const entry of allowed)
+    assert.equal(listing.filter((file) => file === entry).length, 1, 'Expected one ' + entry)
+  assert(
+    !listing.some(
+      (entry) =>
+        !allowed.includes(entry) &&
+        /(^|\/)(embedded\.provisionprofile|Neighbor\.node|identity\.txt|team\.txt|policy\.json|preferences\.json|local-sign|\.env|[^/]+\.(?:p12|pfx|pem|key|mobileprovision|provisionprofile|cer|p8|certSigningRequest|keychain-db))(\/|$)/i.test(
+          entry,
+        ),
+    ),
+    'Private development files in ' + name,
+  )
+}
+
+function verifyArchives(dir, version, signed = false) {
   const manifest = fs.readFileSync(path.join(dir, 'SHA256SUMS'), 'utf8').trim().split(/\r?\n/)
   assert.deepEqual(
     manifest
@@ -38,14 +60,7 @@ function verifyArchives(dir, version) {
       encoding: 'utf8',
       maxBuffer: 8 * 1024 * 1024,
     }).split('\n')
-    assert(
-      !listing.some((entry) =>
-        /(^|\/)(embedded\.provisionprofile|Neighbor\.node|identity\.txt|team\.txt|policy\.json|preferences\.json|local-sign|\.env|[^/]+\.(?:p12|pfx|pem|key|mobileprovision))(\/|$)/i.test(
-          entry,
-        ),
-      ),
-      'Private development files in ' + name,
-    )
+    verifySigningFiles(listing, name, signed)
     const root = zip
       ? name.includes('macOS')
         ? 'ZeroFile.app/Contents/Resources/app'
@@ -64,7 +79,8 @@ function verifyArchives(dir, version) {
 if (require.main === module) {
   const { version } = require('../package.json')
   verifyVersion(process.env, version, require('../package-lock.json'))
-  if (process.argv[2] === 'archives') verifyArchives('dist', version)
+  if (['archives', 'signed'].includes(process.argv[2]))
+    verifyArchives('dist', version, process.argv[2] === 'signed')
   console.log('Verified ZeroFile', version, process.argv[2])
 }
-module.exports = { verifyVersion, verifyArchives }
+module.exports = { verifyVersion, verifyArchives, verifySigningFiles }
